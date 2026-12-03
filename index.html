@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AWB.pdf</title>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="0d9caaa7-8a6b-4052-bcd2-1fa0a6754a12"></script>
 <style>
   :root{--bg:#0a0e14;--green:#39ff14;--green-dim:#1f8a0c;--red:#ff3b3b;
     --mono:"Consolas","SF Mono","Menlo","Courier New",monospace;--doc:"Arial","Helvetica Neue",Helvetica,sans-serif;}
@@ -151,6 +152,11 @@
 <script>
   const UNLOCK_CODE="Cordonbleu";
   const WRONG=["Falsch. Die Naz ist unerbittlich.","Nope. Versuch's nochmal.","Zugriff verweigert.","Das war nix – Code gibt's nur in der Naz."];
+  function track(name,data){try{if(window.umami&&typeof umami.track==="function")umami.track(name,data);}catch(e){}}
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest(".gatebtn");
+    track("erster-klick",{ziel:b?(b.classList.contains("sec")?"abbrechen":"oeffnen"):"hintergrund"});
+  },{once:true,capture:true});
   const pdf=document.getElementById("pdf"),lock=document.getElementById("lock"),win=document.getElementById("win");
   let started=false;
   function startSequence(){
@@ -161,7 +167,7 @@
     var pr=0,bar=document.getElementById("bar");
     var fill=setInterval(function(){pr+=Math.random()*9+4;bar.style.width=Math.min(pr,100)+"%";if(pr>=100){clearInterval(fill);setTimeout(showLock,650);}},200);
   }
-  function showLock(){pdf.classList.add("hidden");document.getElementById("loading").classList.remove("on");lock.classList.remove("hidden");document.getElementById("codeInput").focus();}
+  function showLock(){track("sperrbildschirm");pdf.classList.add("hidden");document.getElementById("loading").classList.remove("on");lock.classList.remove("hidden");document.getElementById("codeInput").focus();}
   function tryFullscreen(){const el=document.documentElement;if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});}
   var gate=document.getElementById("gate");
   function openDoc(){
@@ -175,6 +181,7 @@
   let tries=0;
   function check(){
     if(input.value.trim().toUpperCase()===UNLOCK_CODE.toUpperCase()){
+      track("entsperrt",{versuche:tries+1});
       lock.classList.add("hidden");win.classList.remove("hidden");
       if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
     }else{tries++;attempts.textContent=WRONG[Math.floor(Math.random()*WRONG.length)]+(tries>=3?"  (Fehlversuche: "+tries+")":"");input.value="";input.focus();}
